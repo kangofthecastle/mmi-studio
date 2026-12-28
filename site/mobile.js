@@ -179,7 +179,7 @@ function log(){
   button.className='log';
   button.textContent=station(entry.stationId).title;
   const date=document.createElement('small');
-  date.textContent=new Date(entry.date).toLocaleString('en-CA');
+  date.textContent=[Today.aiLabel(station(entry.stationId)),new Date(entry.date).toLocaleString('en-CA')].filter(Boolean).join(' · ');
   button.append(date);
   button.onclick=()=>review(i);
   main.append(button);

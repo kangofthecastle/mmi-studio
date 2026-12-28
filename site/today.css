@@ -79,3 +79,17 @@ button.switch-sessions,.daily button.switch-sessions{display:inline-flex;align-i
 .progress-picker [role=status]{margin-top:10px;font-size:14px}
 
 @media(max-width:900px){.session-top,.intro:has(.switch-sessions){flex-wrap:wrap}.station-actions{gap:8px}}
+
+/* Text selection tools shared by the phone and desktop reader. */
+.daily article{user-select:text;-webkit-user-select:text}
+.daily article mark{background:#ffe487;color:inherit;cursor:pointer;border-radius:2px}
+.daily article mark:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button.highlight-action{
+ position:fixed;z-index:12;display:inline-flex;align-items:center;gap:9px;
+ background:#175f53;color:#fff;border:0;border-radius:10px;min-height:44px;
+ padding:10px 15px;font:600 14px/1.35 system-ui,sans-serif;white-space:nowrap;
+ box-shadow:0 3px 12px #0f342933;cursor:pointer;user-select:none;touch-action:manipulation
+}
+button.highlight-action[hidden]{display:none}
+button.highlight-action:before{content:"";width:15px;height:9px;border-radius:2px;background:#ffe487;transform:skew(-18deg)}
+button.highlight-action:hover{background:#104f44}

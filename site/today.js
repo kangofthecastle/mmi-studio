@@ -54,10 +54,11 @@
  const title=id=>issueBriefs.find(t=>t.id===id)?.title;
  const current=state=>issueBriefs.find(t=>t.id===state.topicCursor)||issueBriefs[0];
  const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
- function stationCaption(topic,id){
+ function aiLabel(q){return q?.sourceLabel==='AI-generated'?q.sourceLabel:''}
+ function stationCaption(topic,id,q){
   const note=topic.stationNotes?.[id] || (broad.has(id)?'General prompt':'');
   const source=id.startsWith('sheet-')?'Question Bank · E'+id.slice(6):'';
-  const caption=[source,note].filter(Boolean).join(' · ');
+  const caption=[aiLabel(q),source,note].filter(Boolean).join(' · ');
   return caption?'<small>'+esc(caption)+'</small>':'';
  }
  // A general prompt can be assigned to several topics. Only credit the chosen one.
@@ -115,7 +116,7 @@
     const detail=document.createElement('small');
     const mode=s.settings?.partner===true||s.settings?.partner==='Partner'?'Partner':'Solo';
     const started=s.startedAt&&new Date(s.startedAt).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'});
-    detail.textContent=[title(s.topicId),s.settings?mode:'',started].filter(Boolean).join(' · ');
+    detail.textContent=[aiLabel(station(id)),title(s.topicId),s.settings?mode:'',started].filter(Boolean).join(' · ');
     if(detail.textContent)button.append(detail);
     button.onclick=()=>{dialog.close();resume(s)};
     dialog.append(button);
@@ -166,7 +167,7 @@
      </article>
      <div class="resources">
       <section class="assignments"><h2>Practice</h2>
-      ${topic.stations.map(id=>`<button data-station="${id}"><span>${esc(station(id).title)}${stationCaption(topic,id)}</span><small>${sessionFor(id)?'Resume':state.seen?.includes(id)||state.history.some(h=>h.stationId===id&&(h.topicId===topic.id||(!h.topicId&&completed(state,topic))))?'Retry':'Start'} →</small></button>`).join('')}</section>
+      ${topic.stations.map(id=>`<button data-station="${id}"><span>${esc(station(id).title)}${stationCaption(topic,id,station(id))}</span><small>${sessionFor(id)?'Resume':state.seen?.includes(id)||state.history.some(h=>h.stationId===id&&(h.topicId===topic.id||(!h.topicId&&completed(state,topic))))?'Retry':'Start'} →</small></button>`).join('')}</section>
       <section><h2>In the news</h2>${link(news)}
       <details><summary>Evidence (${evidence.length})</summary>${evidence.map(link).join('')}</details></section>
 
@@ -175,10 +176,13 @@
     <section class="feed"><h2>Health news</h2><div class="stories" aria-live="polite">Checking headlines…</div>
     <a href="https://www.cbc.ca/news/health">CBC Health ↗</a></section>
    </div>
-  </section>`;
+  </section>
+  <button type="button" class="highlight-action" hidden>Highlight</button>`;
+  window.bindReadingHighlights(root,topic.id,state,save);
   const reader=root.querySelector('.reader'),index=root.querySelector('.topic-index');
   reader.after(index);
   const toggle=open=>{
+   root.querySelector('.highlight-action').hidden=true;
    reader.hidden=open;index.hidden=!open;
    window.scrollTo(0,0);
    root.querySelector(open?'#back-topic':'#show-topics').focus({preventScroll:true});
@@ -232,7 +236,7 @@
    const dialog=document.createElement('dialog');
    dialog.className='session-picker progress-picker';
    dialog.innerHTML=`<div class="picker-top"><h2>Sync progress</h2><button aria-label="Close" class="picker-close">×</button></div>
-   <p>Merge completed stations, topics and skips. Reading resumes at the sending device’s topic. Sessions, reflections and audio stay on this device.</p>
+   <p>Merge completed stations, topics and skips. Reading resumes at the sending device’s topic. Highlights, sessions, reflections and audio stay on this device.</p>
    ${window.desktop?'<div class="mobile-qr">Preparing private phone link…</div>':''}
    <button class="picker-new copy-progress">Copy progress code</button>
    <label>Code from another device<textarea rows="2" maxlength="12000" autocomplete="off" spellcheck="false"></textarea></label>
@@ -268,5 +272,5 @@
    }
   };
  }
- window.Today={progress,mergeProgress,sync,switchButton,bindSwitch,title,current,show,park,activate,next,completed};
+ window.Today={aiLabel,progress,mergeProgress,sync,switchButton,bindSwitch,title,current,show,park,activate,next,completed};
 })();
