@@ -53,6 +53,13 @@
  const broad=new Set(['sheet-95','list-5-1','list-5-9','list-5-17','list-5-18','list-5-25','pdf-14','pdf-15','x42','r2','x55','x65']);
  const title=id=>issueBriefs.find(t=>t.id===id)?.title;
  const current=state=>issueBriefs.find(t=>t.id===state.topicCursor)||issueBriefs[0];
+ const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ function stationCaption(topic,id){
+  const note=topic.stationNotes?.[id] || (broad.has(id)?'General prompt':'');
+  const source=id.startsWith('sheet-')?'Question Bank · E'+id.slice(6):'';
+  const caption=[source,note].filter(Boolean).join(' · ');
+  return caption?'<small>'+esc(caption)+'</small>':'';
+ }
  // A general prompt can be assigned to several topics. Only credit the chosen one.
  function completed(state,topic){
   return state.practised?.includes(topic.id)||state.history.some(h=>h.topicId?h.topicId===topic.id:
@@ -128,7 +135,6 @@
   const done=issueBriefs.filter(t=>completed(state,t)).length;
   const sessionFor=id=>sessions.find(s=>s.phase!=="review"&&s.topicId===topic.id&&s.queue[s.index]===id);
   const [news,...evidence]=topic.links;
-  const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const link=([name,url])=>`<a href="${url}">${esc(name)} <span aria-hidden="true">↗</span></a>`;
   const status=t=>completed(state,t)?'Practised':sessions.some(s=>s.topicId===t.id)?'In progress':state.skipped?.includes(t.id)?'Skipped':'To do';
   const row=t=>`<button data-topic="${t.id}" aria-current="${t===topic}"><span>${esc(t.title)}</span><small>${status(t)==='Practised'?'✓ ':''}${status(t)}</small></button>`;
@@ -160,7 +166,7 @@
      </article>
      <div class="resources">
       <section class="assignments"><h2>Practice</h2>
-      ${topic.stations.map(id=>`<button data-station="${id}"><span>${esc(station(id).title)}${broad.has(id)?'<small>General prompt</small>':id.startsWith('sheet-')?`<small>Question Bank · E${id.slice(6)}</small>`:''}</span><small>${sessionFor(id)?'Resume':state.seen?.includes(id)||state.history.some(h=>h.stationId===id&&(h.topicId===topic.id||(!h.topicId&&completed(state,topic))))?'Retry':'Start'} →</small></button>`).join('')}</section>
+      ${topic.stations.map(id=>`<button data-station="${id}"><span>${esc(station(id).title)}${stationCaption(topic,id)}</span><small>${sessionFor(id)?'Resume':state.seen?.includes(id)||state.history.some(h=>h.stationId===id&&(h.topicId===topic.id||(!h.topicId&&completed(state,topic))))?'Retry':'Start'} →</small></button>`).join('')}</section>
       <section><h2>In the news</h2>${link(news)}
       <details><summary>Evidence (${evidence.length})</summary>${evidence.map(link).join('')}</details></section>
 
