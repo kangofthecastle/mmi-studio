@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:680px;background:#f5f7f4;color:#1b3433;font:16px/1.5 system-ui,sans-serif;padding:0 16px calc(104px + env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700;letter-spacing:-.6px;padding:16px 0;border-bottom:1px solid #d9e3df}
+nav{z-index:5;position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:center;padding:5px 0 calc(5px + env(safe-area-inset-bottom));border-top:1px solid #d9e3df;background:#fff}
+button,select,textarea,input{font:inherit;min-width:0;background:white;color:inherit;border-radius:11px;border:1px solid #c8d6d1;padding:10px;min-height:46px;max-width:100%}
+button,summary{cursor:pointer;font-weight:600;color:#225d50}
+button:active{background:#dcece6}
+nav button{border:none;flex:1;max-width:200px;font-size:12px;color:#536965;padding:6px}
+nav button[aria-current]{color:#135647;background:#eaf4ef}
+svg{display:block;width:23px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.primary{background:#174e45;color:white;border:none;width:100%;padding:14px}
+.primary:active{background:#34685f}
+:disabled{opacity:.5}
+h1{font:700 26px/1.2 system-ui,sans-serif;letter-spacing:-1px}
+h2{font-size:19px}
+main{overflow-wrap:anywhere}
+.daily{padding-top:14px}
+label,small,.meta{display:block;font-size:13px;font-weight:600;color:#4c6560}
+select,textarea,input{display:block;width:100%;font-size:16px;margin:6px 0 16px;font-weight:400;color:#163833}
+textarea{resize:vertical;min-height:110px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.panel{background:white;border:1px solid #dae5e0;padding:18px;border-radius:16px;margin:15px 0}
+details{padding:12px 0}
+.clock{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#f5f7f4;padding:10px 0;border-bottom:1px solid #d9e3df}
+time{font-size:23px;font-variant-numeric:tabular-nums}
+.prompt{font:18px/1.52 system-ui,sans-serif}
+li{margin-bottom:10px}
+a{color:#206750}
+.end{width:100%;background:transparent;border:none;color:#546561;margin-top:12px}
+.log{display:block;text-align:left;width:100%;margin:10px 0;padding:15px}
+#warning{color:#923900}
+@media(max-width:370px){body{padding-inline:11px}}
+
+main>.switch-sessions{margin-top:12px}
+nav[hidden]{display:none}

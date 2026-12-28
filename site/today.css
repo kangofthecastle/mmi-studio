@@ -1,0 +1,80 @@
+.daily{--green:#176759;--divider:#d9e2e1;--shade:#53666b;max-width:1080px;margin:0 auto;padding:12px 0 40px;color:#213037;font:15px/1.5 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere;container-type:inline-size}
+.daily [hidden]{display:none!important}
+.daily h1,.daily h2,.daily button,.daily summary,.daily a,.daily small,.daily li,.daily strong{font-family:inherit;text-transform:none}
+.daily h1{font-size:clamp(24px,3cqw,31px);font-weight:700;line-height:1.17;letter-spacing:-.035em;margin:5px 0 22px;color:#17272b}
+.daily h2{font-size:18px;line-height:1.3;font-weight:680;letter-spacing:-.018em;color:#172d31;margin:0 0 10px}
+.daily button,.brief-link{border:0;border-radius:0;background:none;text-align:left;color:var(--green,#176759);font-weight:600;font-size:14px;line-height:1.4;padding:0;white-space:normal;cursor:pointer}
+.daily .reading-bar,.daily [data-topic],.daily [data-station]{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.daily .reading-bar{margin-bottom:24px;border-bottom:1px solid var(--divider)}
+.daily .reader-action{padding:12px 0}
+.daily .reader-action span,.daily .progress-count,.daily .pages,.daily small{color:var(--shade);font-size:13px;font-weight:450}
+.daily .reader-action span{margin-left:6px;font-variant-numeric:tabular-nums}
+.daily .reading-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,29%);align-items:start;gap:clamp(26px,4cqw,50px)}
+.daily article{min-width:0;padding:0;margin:0}
+.daily .subject,.daily .numbers h2,.daily .topic-index h2{font-size:12px;font-weight:700;color:var(--green);letter-spacing:.065em;text-transform:uppercase}
+.daily .numbers{padding:16px 19px;background:#e4f1ec;border-radius:10px}
+.daily .numbers h2{margin-bottom:8px}
+.daily .study{padding:21px 0;border-bottom:1px solid var(--divider)}
+.daily ul{padding:0 0 0 19px;margin:0;list-style:disc}
+.daily li{font-size:15px;line-height:1.5;margin:0;padding:0 0 0 2px}
+.daily li+li{margin-top:7px}
+.daily li::marker{color:#438477}
+.daily strong{font-weight:650;color:#182f32}
+.daily .pages{margin:20px 0}
+.daily .resources{display:grid;gap:18px;min-width:0}
+.daily .resources>section,.daily .topic-index section{background:white;border:1px solid var(--divider);border-radius:12px;padding:17px 19px}
+.daily .resources h2{font-size:16px;margin:0 0 3px}
+.daily .sessions:empty{display:none}
+.daily [data-station],.daily [data-topic],.daily .resume-previous,.daily .sessions .brief-link,.daily a{width:100%;padding:13px 0;font-size:14px;line-height:1.45}
+.daily [data-station],.daily [data-topic]{color:inherit;gap:10px}
+.daily [data-station]+button,.daily [data-topic]+button,.daily .sessions button+button,.daily a+a,.daily details{border-top:1px solid var(--divider)}
+.daily [data-station] small,.daily [data-topic] small{flex-shrink:0;color:var(--green);font-weight:600}
+.daily small{display:block;font-size:12px}
+.daily [data-station] span small{font-weight:450;color:var(--shade);margin-top:3px}
+.daily .resources section>:last-child{padding-bottom:1px}
+.daily a,.daily summary{display:block;color:var(--green);font-weight:550;cursor:pointer;text-decoration:none}
+.daily details{margin:0;padding:10px 0 0}
+.daily summary{display:list-item;font-size:14px}
+.daily .feed{border-top:1px solid var(--divider);margin-top:20px;padding-top:24px}
+.daily .topic-index{max-width:760px;margin:auto}
+.daily .topic-index h1{margin:14px 0 3px}
+.daily .topic-index section{margin:18px 0;padding:18px 0 4px}
+.daily .topic-index h2{padding:0 18px}
+.daily [data-topic]{padding:13px 18px;font-size:15px;font-weight:550}
+.daily [data-topic] small{color:var(--shade);font-weight:500}
+.daily [data-topic][aria-current=true],.daily [data-topic]:hover{background:#e4f1ec}
+.daily a:hover,.daily button:hover,.daily summary:hover{color:#0c5246;text-decoration:underline;text-underline-offset:3px}
+@container (max-width:780px){
+ .daily .reading-grid{grid-template-columns:100%;gap:10px}
+ .daily .reading-bar{margin-bottom:17px}
+ .daily .numbers{padding:14px}
+ .daily .numbers li{font-size:14px}
+ .daily .study{padding:17px 0}
+ .daily [data-topic]{padding:13px 12px;font-size:14px}
+}
+@media(max-width:720px){.sidebar nav:has([data-view=today]){grid-template-columns:repeat(5,1fr)}}
+.station-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+button.switch-sessions,.daily button.switch-sessions{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:600 14px/1.3 system-ui,sans-serif;color:#176759;border:1px solid #c5d9d4;padding:9px 12px;min-height:40px;background:#fff;border-radius:9px}
+.switch-sessions span{color:#176759;background:#e4f1ec;border-radius:6px;padding:1px 5px;font-size:12px}
+.session-picker{box-sizing:border-box;width:min(460px,94vw);max-width:94vw;max-height:85dvh;overscroll-behavior:contain;background:white;color:#172d31;font:15px/1.4 system-ui,sans-serif;padding:0 22px 18px;border:1px solid #d6e1dd;border-radius:16px}
+.session-picker::backdrop{background:#172d3166}
+.session-picker .picker-top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:12px 0;background:#fff}
+.session-picker h2{font:700 20px/1.2 system-ui,sans-serif;margin:0}
+.session-picker button{display:block;height:auto;border:0;background:none;color:#163833;white-space:normal;text-align:left;border-radius:0;padding:14px 0;width:100%;font:inherit}
+.session-picker .picker-close{font-size:24px;width:40px;height:40px;text-align:center;padding:0}
+.session-picker .resume-previous{border-top:1px solid #d9e2e1}
+.session-picker small{display:block;font-size:13px;font-weight:500;color:#53666b}
+.session-picker small:first-child{color:#176759;font-weight:600}
+.session-picker strong{display:block;margin:4px 0;font-weight:650}
+.session-picker .picker-new{background:#176759;color:white;text-align:center;border-radius:9px;margin-top:8px;font-weight:600}
+.session-picker button:hover strong,.session-picker .picker-close:hover{text-decoration:underline}
+@container (max-width:480px){
+ .daily .reading-bar{gap:6px;flex-wrap:wrap}
+ .daily button.switch-sessions{order:-1;flex-basis:100%}
+}
+.progress-picker p,.progress-picker .mobile-qr{font-size:14px;line-height:1.45;margin:0 0 12px}
+.progress-picker .mobile-qr img{display:block;width:100%;max-width:310px;margin:5px auto}
+.progress-picker .mobile-qr button{text-align:center;color:#176759;font-weight:600;padding:5px}
+.progress-picker label{display:block;font-weight:600;margin:18px 0 4px;font-size:14px}
+.progress-picker textarea{display:block;width:100%;min-height:58px;margin:6px 0;border:1px solid #c5d9d4;border-radius:8px;padding:7px;font:15px system-ui}
+.progress-picker [role=status]{margin-top:10px;font-size:14px}
