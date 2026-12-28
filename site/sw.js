@@ -1,4 +1,4 @@
-const version='50b0b8f8582112bd',files=["./","index.html","unlock.js","content.bin","mobile.js","core.js","today.js","news.json","mobile.css","today.css","manifest.webmanifest","192.png","512.png"];
+const version='216b70c89bf6ec41',files=["./","index.html","unlock.js","content.bin","mobile.js","core.js","today.js","news.json","mobile.css","today.css","manifest.webmanifest","192.png","512.png"];
 const prefix='mmi-'+self.registration.scope+'-';
 const name=prefix+version;
 self.addEventListener('install',event=>event.waitUntil(caches.open(name).then(cache=>cache.addAll(files))));
