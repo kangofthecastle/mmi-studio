@@ -117,7 +117,7 @@
    add.className='picker-new';
    add.textContent='New practice session';
    add.onclick=()=>{dialog.close();setup()};
-   dialog.append(add);
+   if(state.session)dialog.append(add);
    document.body.append(dialog);
    dialog.showModal();
   };
@@ -201,9 +201,9 @@
   headlines(root.querySelector('.stories'));
  }
  // Progress is independent of local reviews and timers. Use stable IDs, never free text.
- function progress(state){
+ function progress(state,station){
   const done=issueBriefs.filter(t=>completed(state,t)).map(t=>t.id);
-  const stations=[...new Set([...(state.seen||[]),...state.history.map(h=>h.stationId)])];
+  const stations=[...new Set([...(state.seen||[]),...state.history.map(h=>h.stationId)])].filter(id=>!station||station(id)&&!station(id).retired);
   return ['mmi1',done.join(','),stations.join(','),(state.skipped||[]).join(','),current(state).id].join('/');
  }
  function mergeProgress(state,value,station){
@@ -232,7 +232,7 @@
    <label>Code from another device<textarea rows="2" maxlength="12000" autocomplete="off" spellcheck="false"></textarea></label>
    <button class="picker-new merge-progress">Merge progress</button><div role="status"></div>`;
    const status=dialog.querySelector('[role=status]');
-   const code=progress(state);
+   const code=progress(state,station);
    dialog.querySelector('.picker-close').onclick=()=>dialog.close();
    dialog.onclose=()=>dialog.remove();
    dialog.querySelector('.copy-progress').onclick=async()=>{

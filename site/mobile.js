@@ -86,7 +86,7 @@ function setup(){
 }
 function start(pool,n,topicId){
  if(!n||state.session)return;
- state.session={startedAt:new Date().toISOString(),topicId,settings:{...state.settings},queue:MMI.chooseStations(pool,state.history,n,undefined,undefined,state.seen),index:0};
+ state.session={id:crypto.randomUUID(),startedAt:new Date().toISOString(),topicId,settings:{...state.settings},queue:MMI.chooseStations(pool,state.history,n,undefined,undefined,state.seen),index:0};
  navigateToStation();
 }
 function navigateToStation(){
@@ -122,14 +122,15 @@ function advance(){
   s.index++;
   navigateToStation();
  }else{
-  state.history.unshift({topicId:s.topicId,stationId:s.queue[s.index],date:Date.now(),note:''});
+  state.history.unshift({sessionId:s.id,topicId:s.topicId,stationId:s.queue[s.index],date:Date.now(),note:''});
   if(s.index+1===s.queue.length){
    const count=s.queue.length;
    if(s.topicId)Today.next(state,s.topicId);
    state.session=null;
    save();
    navigate('review');
-   review(0,count,s.topicId);
+   const entries=s.id?state.history.filter(item=>item.sessionId===s.id):state.history.slice(0,count);
+   review(0,entries.length,s.topicId,entries);
   }else{
    s.phase='Reset';
    s.left=30000;
@@ -184,8 +185,8 @@ function log(){
   main.append(button);
  });
 }
-function review(i,count=1,topicId){
- const entry=state.history[i],q=station(entry.stationId);
+function review(i,count=1,topicId,entries=state.history){
+ const entry=entries[i],q=station(entry.stationId);
  window.scrollTo(0,0);
  main.innerHTML=`<h1>${q.title}</h1><small>${q.sourceLabel}</small><details><summary>Prompt</summary>${q.prompt} ${q.task}</details>
  <article class="panel"><h2>A possible approach</h2>${q.approach||''}<ul>${q.review.map(line=>`<li>${line}</li>`).join('')}</ul></article>
@@ -193,7 +194,7 @@ function review(i,count=1,topicId){
  <button class="primary">${i+1<count?'Next review':topicId?'Next topic':'All reflections'}</button>`;
  $('textarea').value=entry.note;
  $('textarea').oninput=e=>{entry.note=e.target.value;save()};
- $('.primary').onclick=()=>i+1<count?review(i+1,count,topicId):navigate(topicId?'today':'review');
+ $('.primary').onclick=()=>i+1<count?review(i+1,count,topicId,entries):navigate(topicId?'today':'review');
 }
 setInterval(tick,250);
 function suspend(){
