@@ -32,6 +32,8 @@
 .daily [data-station] span small{font-weight:450;color:var(--shade);margin-top:3px}
 .daily .resources section>:last-child{padding-bottom:1px}
 .daily a,.daily summary{display:block;color:var(--green);font-weight:550;cursor:pointer;text-decoration:none}
+.daily a.figure-source{display:inline;padding:4px 5px;white-space:nowrap}
+.daily a.figure-source::after{content:"↗"}
 .daily details{margin:0;padding:10px 0 0}
 .daily summary{display:list-item;font-size:14px}
 .daily .feed{border-top:1px solid var(--divider);margin-top:20px;padding-top:24px}

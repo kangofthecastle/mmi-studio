@@ -53,7 +53,7 @@
  const broad=new Set(['sheet-95','list-5-1','list-5-9','list-5-17','list-5-18','list-5-25','pdf-14','pdf-15','x42','r2','x55','x65']);
  const title=id=>issueBriefs.find(t=>t.id===id)?.title;
  const current=state=>issueBriefs.find(t=>t.id===state.topicCursor)||issueBriefs[0];
- const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  function aiLabel(q){return q?.sourceLabel==='AI-generated'?q.sourceLabel:''}
  function stationCaption(topic,id,q){
   const note=topic.stationNotes?.[id] || (broad.has(id)?'General prompt':'');
@@ -139,10 +139,13 @@
   const link=([name,url])=>`<a href="${url}">${esc(name)} <span aria-hidden="true">↗</span></a>`;
   const status=t=>completed(state,t)?'Practised':sessions.some(s=>s.topicId===t.id)?'In progress':state.skipped?.includes(t.id)?'Skipped':'To do';
   const row=t=>`<button data-topic="${t.id}" aria-current="${t===topic}"><span>${esc(t.title)}</span><small>${status(t)==='Practised'?'✓ ':''}${status(t)}</small></button>`;
-  const bullet=line=>{
-   const [term,detail]=line.split('~');
-   return detail?`<li><strong>${esc(term)}</strong> — ${esc(detail)}</li>`:`<li>${esc(term)}</li>`;
+  const figure=(line,index)=>{
+   const [before,number,after]=line.split('~');
+   const [source,url]=topic.links[topic.statSources[index]];
+   // Keep source labels out of the text used for saved highlight offsets.
+   return `<li>${esc(before)}<strong>${esc(number)}</strong>${esc(after)}<a class="figure-source" href="${esc(url)}" title="${esc(source)}" aria-label="Source for ${esc(number)} · ${esc(source)}"></a></li>`;
   };
+  const bullet=line=>`<li>${esc(line)}</li>`;
   const groups=[...new Set(issueBriefs.map(t=>t.group))];
   root.innerHTML=`<section class="daily">
    <div class="topic-index" hidden>
@@ -161,7 +164,7 @@
      <article>
       <div class="subject">${topic.group}</div>
       <h1>${esc(topic.title)}</h1>
-      <section class="numbers"><h2>Key figures</h2><ul>${topic.stats.map(bullet).join('')}</ul></section>
+      <section class="numbers"><h2>Key figures</h2><ul>${topic.stats.map(figure).join('')}</ul></section>
       ${topic.points.map(([label,lines])=>`<section class="study"><h2>${esc(label)}</h2><ul>${lines.map(bullet).join('')}</ul></section>`).join('')}
       <div class="pages">${topic.pages}</div>
      </article>
