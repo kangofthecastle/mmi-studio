@@ -145,6 +145,7 @@ window.bindReadingHighlights = function(root,topicId,state,save){
   close();
   window.getSelection().removeAllRanges();
   for(const {block,start,end} of parts){
+   window.PracticeSync?.mark(state,topicId,keys.get(block),start,end,!erase);
    const next=edit(ranges.get(block),start,end,erase);
    ranges.set(block,next);
    if(next.length)records[keys.get(block)]=next;

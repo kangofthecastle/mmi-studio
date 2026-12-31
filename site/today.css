@@ -95,3 +95,7 @@ button.highlight-action{
 button.highlight-action[hidden]{display:none}
 button.highlight-action:before{content:"";width:15px;height:9px;border-radius:2px;background:#ffe487;transform:skew(-18deg)}
 button.highlight-action:hover{background:#104f44}
+.progress-picker .sync-state{font-weight:650;color:#175f53;margin-top:6px}
+.progress-picker .manual-sync{padding:12px 0 0;border-top:1px solid #d9e2e1}
+.progress-picker .manual-sync summary{cursor:pointer;font-weight:600}
+.progress-picker .manual-sync p{margin:8px 0}

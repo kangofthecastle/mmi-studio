@@ -69,6 +69,7 @@
  function next(state,id){
   const i=issueBriefs.findIndex(t=>t.id===id);
   const rest=issueBriefs.slice(i+1).concat(issueBriefs.slice(0,i));
+  window.PracticeSync?.cursor(state);
   state.topicCursor=(rest.find(t=>!completed(state,t))||rest[0]).id;
  }
  function park(state){
@@ -195,7 +196,7 @@
   index.onkeydown=e=>{if(e.key==='Escape')toggle(false)};
   bindSwitch(root,{state,station,resume,setup});
   function refresh(){save();show(root,{state,station,save,resume,start,setup});window.scrollTo(0,0)}
-  for(const b of root.querySelectorAll('[data-topic]'))b.onclick=()=>{state.topicCursor=b.dataset.topic;refresh()};
+  for(const b of root.querySelectorAll('[data-topic]'))b.onclick=()=>{state.topicCursor=b.dataset.topic;window.PracticeSync?.cursor(state);refresh()};
   root.querySelector('#skip-topic').onclick=()=>{
    if(!completed(state,topic)&&!state.skipped?.includes(topic.id))(state.skipped??=[]).push(topic.id);
    next(state,topic.id);refresh();
@@ -229,7 +230,7 @@
   state.practised=union(state.practised,done);
   state.skipped=union(state.skipped,skipped);
   state.seen=union(state.seen,seen);
-  state.topicCursor=cursor;
+  state.topicCursor=cursor;window.PracticeSync?.cursor(state);
   if(completed(state,current(state)))next(state,cursor);
  }
  function sync(root,state,station,save){
@@ -239,12 +240,17 @@
    const dialog=document.createElement('dialog');
    dialog.className='session-picker progress-picker';
    dialog.innerHTML=`<div class="picker-top"><h2>Sync progress</h2><button aria-label="Close" class="picker-close">×</button></div>
-   <p>Merge completed stations, topics and skips. Reading resumes at the sending device’s topic. Highlights, sessions, reflections and audio stay on this device.</p>
+   <p class="sync-state" data-sync-status aria-live="polite"></p>
+   <p>Automatic sync includes highlights, topics, practice history and reflections. The app encrypts them before upload. Timers, recordings, transcripts and AI feedback stay on this device.</p>
    ${window.desktop?'<div class="mobile-qr">Preparing private phone link…</div>':''}
+   <details class="manual-sync"><summary>Transfer progress manually</summary><p>Codes include topics, skips and station completion only.</p>
    <button class="picker-new copy-progress">Copy progress code</button>
    <label>Code from another device<textarea rows="2" maxlength="12000" autocomplete="off" spellcheck="false"></textarea></label>
-   <button class="picker-new merge-progress">Merge progress</button><div role="status"></div>`;
+   <button class="picker-new merge-progress">Merge progress</button></details><div role="status"></div>`;
    const status=dialog.querySelector('[role=status]');
+   dialog.querySelector('[data-sync-status]').textContent=window.PracticeSync?.message||(window.desktop?'Pair your phone':'Scan the private code in Reflection log → Sync progress on your Mac.');
+   if(!window.PracticeSync?.wake&&!window.desktop)dialog.querySelector('.manual-sync').open=true;
+   window.PracticeSync?.wake?.();
    const code=progress(state,station);
    dialog.querySelector('.picker-close').onclick=()=>dialog.close();
    dialog.onclose=()=>dialog.remove();
@@ -269,7 +275,7 @@
      const copy=document.createElement('button');
      copy.textContent='Copy private phone link';
      copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);status.textContent='Private link copied.'}catch{status.textContent='Scan the QR code with your phone.'}};
-     qr.textContent='Scan with your phone to open the app and import this Mac’s progress. Keep the link private.';
+     qr.textContent='Scan once in Chrome to pair your phone. Keep this code private. It unlocks your practice history.';
      qr.append(img,copy);
     }catch{qr.textContent='Phone link unavailable on this Mac.'}
    }

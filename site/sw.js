@@ -1,4 +1,4 @@
-const version='a8bc63e9c8bf90b5',files=["./","index.html","unlock.js","content.bin","mobile.js","core.js","highlights.js","today.js","news.json","mobile.css","today.css","manifest.webmanifest","192.png","512.png"];
+const version='f79bcc766f7ef996',files=["./","index.html","unlock.js","content.bin","mobile.js","phone-sync.js","pair.html","pair.js","core.js","sync.js","cloud-sync.js","highlights.js","today.js","news.json","mobile.css","today.css","manifest.webmanifest","192.png","512.png"];
 const prefix='mmi-'+self.registration.scope+'-';
 const name=prefix+version;
 self.addEventListener('install',event=>event.waitUntil(caches.open(name).then(cache=>cache.addAll(files))));
@@ -19,4 +19,7 @@ self.addEventListener('fetch',event=>{
    return live.ok?live:cached||live;
   }catch{return cached||Response.error()}
  })());
+});
+self.addEventListener('message',event=>{
+ if(event.data==='activate-pairing')event.waitUntil(self.skipWaiting());
 });

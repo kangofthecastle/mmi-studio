@@ -14,8 +14,9 @@ try{
  if(saved)state=saved;
  if(state.session)state.session.settings??={...state.settings};
 }catch{warning()}
-function save(){
- try{localStorage.setItem(key,JSON.stringify(state))}catch{warning()}
+function save(remote=false){
+ if(remote!==true)window.PracticeSync?.changed?.();
+ try{localStorage.setItem(key,JSON.stringify(state));return true}catch{warning();return false}
 }
 function pause(){
  if(!deadline)return;
@@ -122,7 +123,7 @@ function advance(){
   s.index++;
   navigateToStation();
  }else{
-  state.history.unshift({sessionId:s.id,topicId:s.topicId,stationId:s.queue[s.index],date:Date.now(),note:''});
+  state.history.unshift({id:s.id+'-'+s.index,mode:s.settings.partner==='Solo'?'solo':'partner',sessionId:s.id,topicId:s.topicId,stationId:s.queue[s.index],date:Date.now(),note:''});
   if(s.index+1===s.queue.length){
    const count=s.queue.length;
    if(s.topicId)Today.next(state,s.topicId);
@@ -171,7 +172,8 @@ function run(){
  };
 }
 function log(){
- main.innerHTML='<h1>Review</h1><button id="sync-progress">Sync progress</button><p class="meta">Reflections are saved in this browser.</p>';
+ main.innerHTML='<h1>Review</h1><button id="sync-progress">Sync progress</button><p class="meta" data-sync-status></p>';
+ $('[data-sync-status]').textContent=PracticeSync.message||'Saved on this device';
  Today.sync(main,state,station,save);
  if(!state.history.length)main.insertAdjacentHTML('beforeend','<p>Your first debrief will appear here after practice.</p>');
  state.history.forEach((entry,i)=>{
@@ -181,19 +183,21 @@ function log(){
   const date=document.createElement('small');
   date.textContent=[Today.aiLabel(station(entry.stationId)),new Date(entry.date).toLocaleString('en-CA')].filter(Boolean).join(' · ');
   button.append(date);
-  button.onclick=()=>review(i);
+  button.onclick=()=>review(0,1,null,[entry]);
   main.append(button);
  });
 }
+let activeReview;
 function review(i,count=1,topicId,entries=state.history){
  const entry=entries[i],q=station(entry.stationId);
+ activeReview=entry;
  window.scrollTo(0,0);
  main.innerHTML=`<h1>${q.title}</h1><small>${q.sourceLabel}</small><details><summary>Prompt</summary>${q.prompt} ${q.task}</details>
  <article class="panel"><h2>A possible approach</h2>${q.approach||''}<ul>${q.review.map(line=>`<li>${line}</li>`).join('')}</ul></article>
- <label>One change for next time<textarea maxlength="4000"></textarea></label>
+ <label>Your reflection<textarea maxlength="20000"></textarea></label>
  <button class="primary">${i+1<count?'Next review':topicId?'Next topic':'All reflections'}</button>`;
  $('textarea').value=entry.note;
- $('textarea').oninput=e=>{entry.note=e.target.value;save()};
+ $('textarea').oninput=e=>{PracticeSync.edit(state,entry,e.target.value,true);save()};
  $('.primary').onclick=()=>i+1<count?review(i+1,count,topicId,entries):navigate(topicId?'today':'review');
 }
 setInterval(tick,250);
@@ -206,5 +210,23 @@ if(window.incomingProgress){
  try{Today.mergeProgress(state,window.incomingProgress,station);save()}
  catch{$('#warning').hidden=false;$('#warning').textContent='Progress code was not recognized. Your local progress was kept.'}
 }
+// Pairing in Chrome can leave an older installed window in the background.
+// Reopen from the saved state before that window can save a stale session.
+let newerTab=false;
+window.addEventListener('storage',event=>{
+ if(event.key===key||event.key==='mmi-pair:'+location.pathname.replace(/index\.html$/,'')){
+  newerTab=true;
+  if(!document.hidden&&!deadline&&!PracticeSync.busy())location.reload();
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&newerTab)location.reload()});
+PracticeSync.init(state);
 navigate(state.session?'practice':'today');
+PhoneSync.start({state,station,save,redraw(changes,oldTopic){
+ if(tab==='today'&&changes.reading)PracticeSync.refreshReading(()=>navigate('today'),oldTopic,state);
+ if(tab==='review'&&changes.history){
+  if($('#sync-progress'))log();
+  else if(activeReview&&$('textarea'))$('textarea').value=activeReview.note;
+ }
+}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
