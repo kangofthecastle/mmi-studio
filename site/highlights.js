@@ -6,9 +6,32 @@ window.bindReadingHighlights = function(root,topicId,state,save){
  const records=state.highlights?.[topicId] || {};
  const keys=new Map(blocks.map(block=>[block,block.textContent]));
  const ranges=new Map();
+ function savedRanges(text){
+  const saved=records[text];
+  return Array.isArray(saved)?saved.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&Number.isInteger(r[1])&&r[0]>=0&&r[0]<r[1]&&r[1]<=text.length):[];
+ }
+ // Keep old passages separate. Offsets from a previous edition could mark an
+ // unrelated sentence or even a different statistic in the revised article.
+ const current=new Set(keys.values());
+ const earlier=Object.keys(records).filter(text=>!current.has(text)&&savedRanges(text).length);
+ if(earlier.length){
+  const archive=document.createElement('details');
+  archive.className='prior-highlights';
+  const summary=document.createElement('summary');
+  summary.textContent='Highlights from earlier versions';
+  const list=document.createElement('ul');
+  for(const text of earlier){
+   const item=document.createElement('li');
+   item.textContent=text;
+   list.append(item);
+   blocks.push(item);
+   keys.set(item,text);
+  }
+  archive.append(summary,list);
+  article.insertBefore(archive,article.querySelector('.pages'));
+ }
  for(const block of blocks){
-  const saved=records[keys.get(block)];
-  ranges.set(block,Array.isArray(saved)?saved.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&Number.isInteger(r[1])&&r[0]>=0&&r[0]<r[1]&&r[1]<=block.textContent.length):[]);
+  ranges.set(block,savedRanges(keys.get(block)));
   paint(block);
  }
  // A selection can span bold lead-ins and several bullets. Keep that markup intact.
@@ -41,7 +64,7 @@ window.bindReadingHighlights = function(root,topicId,state,save){
  function selectedParts(range){
   const parts=[];
   for(const block of blocks){
-   if(!range.intersectsNode(block))continue;
+   if(!article.contains(block)||block.closest('details:not([open])')||!range.intersectsNode(block))continue;
    const prefix=document.createRange();
    prefix.selectNodeContents(block);
    let start=0,end=block.textContent.length;
@@ -127,6 +150,11 @@ window.bindReadingHighlights = function(root,topicId,state,save){
    if(next.length)records[keys.get(block)]=next;
    else delete records[keys.get(block)];
    paint(block);
+   const archive=block.closest('.prior-highlights');
+   if(archive&&!next.length){
+    block.remove();
+    if(!archive.querySelector('li'))archive.remove();
+   }
   }
   state.highlights??={};
   if(Object.keys(records).length)state.highlights[topicId]=records;
